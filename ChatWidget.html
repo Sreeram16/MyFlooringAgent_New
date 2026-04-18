@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>After Five Floors - Flooring Experts</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  background: #f8f9fa;
+}
+
+/* HEADER */
+header {
+  background: #2c7be5;
+  color: white;
+  padding: 20px;
+  text-align: center;
+}
+
+/* HERO */
+.hero {
+  padding: 60px 20px;
+  text-align: center;
+  background: white;
+}
+
+.hero h1 {
+  font-size: 32px;
+}
+
+.hero p {
+  color: #555;
+}
+
+.cta {
+  margin-top: 20px;
+}
+
+.cta button {
+  background: #2c7be5;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  cursor: pointer;
+  border-radius: 5px;
+}
+
+/* SERVICES */
+.services {
+  padding: 40px;
+  text-align: center;
+}
+
+.service-grid {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  width: 220px;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+/* FOOTER */
+footer {
+  text-align: center;
+  padding: 20px;
+  background: #222;
+  color: white;
+}
+</style>
+
+</head>
+
+<body>
+
+<header>
+  <h1>After Five Floors</h1>
+  <p>Flooring Experts in Atlanta, GA</p>
+</header>
+
+<section class="hero">
+  <h1>Your Home Deserves More Than “Good Enough” Floors</h1>
+  <p>We bring the flooring store to your home with expert consultation and installation.</p>
+
+  <div class="cta">
+    <button onclick="alert('Book consultation via chat below!')">
+      Book Free In-Home Consultation
+    </button>
+  </div>
+</section>
+
+<section class="services">
+  <h2>Our Flooring Services</h2>
+
+  <div class="service-grid">
+    <div class="card">Hardwood Flooring</div>
+    <div class="card">Laminate Flooring</div>
+    <div class="card">Waterproof Vinyl</div>
+    <div class="card">Carpet Installation</div>
+    <div class="card">Tile Flooring</div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 After Five Floors | Atlanta, GA</p>
+</footer>
+
+<!-- ========================= -->
+<!-- 💬 APHIA CHAT WIDGET -->
+<!-- ========================= -->
+<script>
+(function () {
+
+  const API_URL = "https://flooring-agent-300808395262.us-central1.run.app/chat";
+
+  // 🔥 SESSION MANAGEMENT
+  let sessionId = localStorage.getItem("aphia_session");
+
+  // =========================
+  // 🎨 UI CREATION
+  // =========================
+  const container = document.createElement("div");
+  container.innerHTML = `
+    <style>
+      #aphia-chat-btn {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: #2c7be5;
+        color: white;
+        border-radius: 50%;
+        width: 60px;
+        height: 60px;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        z-index: 9999;
+      }
+
+      #aphia-chat-box {
+        position: fixed;
+        bottom: 90px;
+        right: 20px;
+        width: 340px;
+        height: 460px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+        display: none;
+        flex-direction: column;
+        overflow: hidden;
+        font-family: Arial, sans-serif;
+        z-index: 9999;
+      }
+
+      #aphia-header {
+        background: #2c7be5;
+        color: white;
+        padding: 12px;
+        font-weight: bold;
+      }
+
+      #aphia-messages {
+        flex: 1;
+        padding: 10px;
+        overflow-y: auto;
+        font-size: 14px;
+      }
+
+      .msg-user {
+        text-align: right;
+        margin: 6px;
+      }
+
+      .msg-bot {
+        text-align: left;
+        margin: 6px;
+      }
+
+      .bubble {
+        display: inline-block;
+        padding: 8px 12px;
+        border-radius: 10px;
+        max-width: 80%;
+      }
+
+      .user-bubble {
+        background: #2c7be5;
+        color: white;
+      }
+
+      .bot-bubble {
+        background: #f1f1f1;
+        color: #000;
+      }
+
+      #aphia-input {
+        display: flex;
+        border-top: 1px solid #ddd;
+      }
+
+      #aphia-input input {
+        flex: 1;
+        border: none;
+        padding: 10px;
+        outline: none;
+      }
+
+      #aphia-input button {
+        background: #2c7be5;
+        color: white;
+        border: none;
+        padding: 10px 14px;
+        cursor: pointer;
+      }
+    </style>
+
+    <button id="aphia-chat-btn">💬</button>
+
+    <div id="aphia-chat-box">
+      <div id="aphia-header">Aphia - Flooring Specialist</div>
+      <div id="aphia-messages"></div>
+      <div id="aphia-input">
+        <input type="text" placeholder="Ask about flooring or book an appointment..." />
+        <button>Send</button>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(container);
+
+  const btn = document.getElementById("aphia-chat-btn");
+  const box = document.getElementById("aphia-chat-box");
+  const messages = document.getElementById("aphia-messages");
+  const input = box.querySelector("input");
+  const sendBtn = box.querySelector("button");
+
+  // =========================
+  // 🔘 TOGGLE CHAT
+  // =========================
+  btn.onclick = () => {
+    box.style.display = box.style.display === "flex" ? "none" : "flex";
+  };
+
+  // =========================
+  // 💬 ADD MESSAGE
+  // =========================
+  function addMessage(text, type) {
+    const wrapper = document.createElement("div");
+    wrapper.className = type === "user" ? "msg-user" : "msg-bot";
+
+    const bubble = document.createElement("div");
+    bubble.className = "bubble " + (type === "user" ? "user-bubble" : "bot-bubble");
+    bubble.innerText = text;
+
+    wrapper.appendChild(bubble);
+    messages.appendChild(wrapper);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  // =========================
+  // 🚀 SEND MESSAGE
+  // =========================
+  async function sendMessage() {
+    const text = input.value.trim();
+    if (!text) return;
+
+    addMessage(text, "user");
+    input.value = "";
+
+    // typing indicator
+    const typing = document.createElement("div");
+    typing.className = "msg-bot";
+    typing.innerText = "Typing...";
+    messages.appendChild(typing);
+    messages.scrollTop = messages.scrollHeight;
+
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        mode: "cors",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message: text,
+          session_id: sessionId
+        })
+      });
+
+      const data = await res.json();
+
+      // remove typing
+      typing.remove();
+
+      // save session
+      if (!sessionId && data.session_id) {
+        sessionId = data.session_id;
+        localStorage.setItem("aphia_session", sessionId);
+      }
+
+      addMessage(data.response, "bot");
+
+    } catch (err) {
+      typing.remove();
+      addMessage("⚠️ Unable to connect. Please try again.", "bot");
+      console.error(err);
+    }
+  }
+
+  // =========================
+  // ⌨️ EVENTS
+  // =========================
+  sendBtn.onclick = sendMessage;
+
+  input.addEventListener("keypress", e => {
+    if (e.key === "Enter") sendMessage();
+  });
+
+})();
+</script>
+</body>
+</html>
